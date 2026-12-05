@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SYSTEM</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#00ff41;font-family:"Courier New",monospace;overflow:hidden}
+canvas{position:fixed;inset:0;opacity:.25}
+#t{position:relative;padding:14px;font-size:13px;line-height:1.6;white-space:pre-wrap;height:100%;overflow:hidden;text-shadow:0 0 6px #00ff41}
+#go{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+button{background:#00ff41;color:#000;border:0;padding:16px 22px;font:bold 16px "Courier New",monospace;letter-spacing:2px}
+.red{color:#ff003c;text-shadow:0 0 8px #ff003c}
+.blink{animation:b .4s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+#end{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;text-align:center;padding:20px}
+#end h1{font-size:34px;margin:0 0 12px}
+#end p{font-size:15px;color:#9dffb0;margin:4px 0 20px}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="t"></div>
+<div id="go">
+  <div style="font-size:22px;letter-spacing:3px">ACCÈS SÉCURISÉ</div>
+  <button id="start">LANCER L'ATTAQUE</button>
+</div>
+<div id="end">
+  <h1>BLAGUE !</h1>
+  <p>Rien n'a été piraté.<br>Tout était faux, c'était juste une farce.</p>
+  <button onclick="location.reload()">REJOUER</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const name = (new URLSearchParams(location.search).get("nom") || "CIBLE").slice(0, 20).toUpperCase();
+const t = $("t");
+const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const ip = () => [1,2,3,4].map(() => Math.floor(Math.random() * 254) + 1).join(".");
+
+function line(txt, cls) {
+  const d = document.createElement("div");
+  d.textContent = txt;
+  if (cls) d.className = cls;
+  t.appendChild(d);
+  t.scrollTop = t.scrollHeight;
+  return d;
+}
+async function bar(label, ms) {
+  const d = line("");
+  const n = 18;
+  for (let i = 0; i <= n; i++) {
+    const p = Math.round(i / n * 100);
+    d.textContent = label + "\n[" + "#".repeat(i) + ".".repeat(n - i) + "] " + p + "%";
+    await sleep(ms / n);
+  }
+  vib(60);
+}
+
+const mc = $("rain"), mx = mc.getContext("2d");
+let cols = 0, drops = [];
+function initRain() {
+  mc.width = innerWidth; mc.height = innerHeight;
+  cols = Math.floor(mc.width / 14);
+  drops = []; for (let i = 0; i < cols; i++) drops.push(Math.random() * -50);
+}
+function rain() {
+  mx.fillStyle = "rgba(0,0,0,0.1)"; mx.fillRect(0, 0, mc.width, mc.height);
+  mx.fillStyle = "#00ff41"; mx.font = "14px monospace";
+  const CH = "01ABCDEF<>/{}#$%&=+*";
+  for (let i = 0; i < cols; i++) {
+    mx.fillText(CH[Math.floor(Math.random() * CH.length)], i * 14, drops[i] * 14);
+    if (drops[i] * 14 > mc.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+initRain(); setInterval(rain, 70);
+addEventListener("resize", initRain);
+
+$("start").onclick = async () => {
+  $("go").style.display = "none";
+  vib(200);
+  line("> INITIALISATION DU MODULE D'INTRUSION...");
+  await sleep(900);
+  line("> CIBLE : " + name);
+  await sleep(500);
+  line("> ADRESSE IP : " + ip());
+  await sleep(500);
+  line("> APPAREIL DÉTECTÉ : SMARTPHONE");
+  await sleep(700);
+  await bar("CONTOURNEMENT DU PARE-FEU", 2800);
+  line("> PARE-FEU DÉSACTIVÉ");
+  await sleep(400);
+  await bar("INJECTION DU PAYLOAD", 3000);
+  line("> ROOT OBTENU", "red");
+  vib([200, 100, 200]);
+  await sleep(600);
+  await bar("ACCÈS AUX CONTACTS", 2500);
+  line("> " + (200 + Math.floor(Math.random() * 300)) + " CONTACTS COPIÉS");
+  await sleep(400);
+  await bar("ACCÈS À LA GALERIE", 3000);
+  line("> " + (1000 + Math.floor(Math.random() * 3000)) + " PHOTOS TROUVÉES");
+  await sleep(400);
+  await bar("ACCÈS AUX MESSAGES", 2500);
+  await sleep(300);
+  await bar("TÉLÉCHARGEMENT DES DONNÉES", 4500);
+  await sleep(500);
+  line("");
+  const a = line("!!! ACCÈS COMPLET OBTENU !!!", "red blink");
+  vib([400, 150, 400, 150, 400]);
+  await sleep(3500);
+  $("end").style.display = "flex";
+  vib(80);
+};
+</script>
+</body>
+</html>
