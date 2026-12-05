@@ -1,68 +1,365 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attention Tracker</title>
+<title>ATTENTION TRACKER // ROOT</title>
 <style>
-  body { margin:0; background:#0a0e14; color:#0ff; font-family:sans-serif; text-align:center; }
-  #wrap { position:relative; display:inline-block; width:100%; max-width:480px; }
-  video { width:100%; transform:scaleX(-1); display:block; }
-  #badge { position:absolute; top:10px; left:10px; padding:6px 14px; border-radius:6px;
-           font-weight:bold; background:#333; color:#fff; }
-  #info { margin:10px; font-size:14px; }
+:root{--bg:#000;--card:rgba(0,12,4,.88);--g:#00ff41;--gd:#4e9c5c;--line:#0b4a18;--red:#ff003c;--yel:#ffd400;--pur:#b026ff}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{margin:0 auto;padding:8px;max-width:520px;color:#9dffb0;font-family:"Courier New",monospace}
+canvas#rain{position:fixed;inset:0;z-index:-1;opacity:.28;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,255,65,.04) 3px)}
+h1{margin:6px 0;font-size:20px;letter-spacing:4px;text-align:center;color:var(--g);text-shadow:0 0 8px var(--g)}
+h1 span{color:var(--red);text-shadow:0 0 8px var(--red)}
+h1::after{content:"_";animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.glitch{animation:gl .25s steps(2) infinite}
+@keyframes gl{0%{transform:translate(0)}25%{transform:translate(-2px,1px);text-shadow:2px 0 #ff003c,-2px 0 #00e5ff}50%{transform:translate(2px,-1px)}100%{transform:translate(0)}}
+#top{display:flex;justify-content:space-between;font-size:12px;color:var(--g);text-shadow:0 0 6px var(--g);padding:0 4px}
+#rank{text-align:center;font-size:12px;color:var(--gd);margin-bottom:4px}
+#vwrap{position:relative;border:1px solid var(--g);border-radius:2px;overflow:hidden;margin:6px 0;background:#000;min-height:180px;box-shadow:0 0 12px #00ff4155}
+video{width:100%;display:block;transform:scaleX(-1);filter:grayscale(1) contrast(1.2) sepia(1) hue-rotate(65deg) saturate(2.5)}
+body.stealth video{opacity:.04}
+#badge{position:absolute;top:8px;left:8px;padding:5px 12px;border-radius:2px;font-weight:bold;letter-spacing:2px;background:#333;color:#000}
+#warn{position:absolute;bottom:6px;left:8px;right:8px;font-size:12px;color:var(--yel)}
+button{background:rgba(0,0,0,.7);color:var(--g);border:1px solid var(--g);border-radius:2px;padding:9px 10px;font-size:12px;margin:3px 2px;text-transform:uppercase;letter-spacing:1px;font-family:"Courier New",monospace}
+button::before{content:"> "}
+button.off{color:#2d5c36;border-color:#12301a}
+#start{width:100%;font-size:16px;background:var(--g);color:#000;font-weight:bold;box-shadow:0 0 14px var(--g);padding:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:10px;text-align:center}
+.card b{display:block;font-size:22px;text-shadow:0 0 6px currentColor}
+small{color:var(--gd);font-size:11px}
+#ring{position:relative;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ring::before{content:"";position:absolute;inset:10px;background:#020a03;border-radius:50%}
+#ring *{position:relative;z-index:1}
+#score{font-size:38px;font-weight:bold;color:var(--g);text-shadow:0 0 8px var(--g)}
+.bar{height:8px;background:#06150a;margin:4px 0 10px}
+.bar div{height:100%;width:0;background:var(--g)}
+.row{text-align:left;font-size:12px}
+canvas#tl{width:100%;height:50px;background:var(--card);border:1px solid var(--line)}
+label{display:block;font-size:12px;margin:8px 0 2px;color:var(--gd)}
+input[type=range]{width:100%;accent-color:var(--g)}
+#log{min-height:96px;text-align:left;font-size:11px;color:var(--g);white-space:pre-wrap;word-break:break-word}
+#hist{font-size:12px;color:var(--gd);white-space:pre-wrap}
+h3{color:var(--g);margin:12px 0 4px;font-size:14px}
+.leg{font-size:11px;color:var(--gd);margin:3px 0}
 </style>
 </head>
 <body>
-  <h2>ATTENTION TRACKER</h2>
-  <div id="wrap">
-    <video id="cam" autoplay playsinline muted></video>
-    <div id="badge">Chargement...</div>
-  </div>
-  <div id="info">Yaw: -- | Focus: --%</div>
+<canvas id="rain"></canvas>
+<h1 id="title">ATTENTION <span>TRACKER</span></h1>
+<div id="top"><span id="sess">SESSION 00:00</span><span id="pomo"></span></div>
+<div id="rank">RANG: --</div>
+<div id="vwrap">
+  <video id="cam" autoplay playsinline muted></video>
+  <div id="badge">OFFLINE</div>
+  <div id="warn"></div>
+</div>
+<button id="start">INITIALISER LE SYSTÈME</button>
+
+<div class="grid">
+  <div class="card" id="ring"><div id="score">0</div><small>FOCUS %</small></div>
+  <div class="card"><b id="cur">00:00</b><small>SÉRIE ACTUELLE</small></div>
+  <div class="card"><b id="best">00:00</b><small>MEILLEURE SÉRIE</small></div>
+  <div class="card"><b id="foc" style="color:var(--g)">00:00</b><small>FOCUS</small></div>
+  <div class="card"><b id="dis" style="color:var(--yel)">00:00</b><small>DISTRAIT</small></div>
+  <div class="card"><b id="cnt" style="color:var(--red)">0</b><small>DISTRACTIONS</small></div>
+  <div class="card"><b id="oth" style="color:var(--pur)">00:00</b><small>SOMNOLENT / ABSENT</small></div>
+</div>
+
+<div class="card">
+  <div class="row">TÊTE (yaw)</div><div class="bar"><div id="bYaw"></div></div>
+  <div class="row">YEUX OUVERTS</div><div class="bar"><div id="bEye"></div></div>
+</div>
+
+<div class="leg">TIMELINE 90s : vert = focus, jaune = distrait, rouge = somnolent, violet = absent</div>
+<canvas id="tl" width="540" height="50"></canvas>
+
+<h3>JOURNAL SYSTÈME</h3>
+<div class="card" id="log">&gt; en attente d'initialisation...</div>
+
+<div>
+  <button id="bCal">Calibrer</button>
+  <button id="bPause">Pause</button>
+  <button id="bSave">Sauver</button>
+  <button id="bReset">Reset</button>
+  <button id="bPomo">Pomodoro</button>
+</div>
+<div>
+  <button id="tVib">Vibration</button>
+  <button id="tVoice">Voix</button>
+  <button id="tSound">Bip</button>
+  <button id="tMatrix">Matrix</button>
+  <button id="tStealth">Furtif</button>
+</div>
+
+<label>Tolérance de la tête : <span id="vTol"></span></label>
+<input type="range" id="rTol" min="0.06" max="0.30" step="0.01" value="0.14">
+<label>Délai avant "distrait" (secondes) : <span id="vDel"></span></label>
+<input type="range" id="rDel" min="0.3" max="3" step="0.1" value="1">
+
+<h3>HISTORIQUE</h3>
+<div id="hist"></div>
+<button id="bCsv">Export CSV</button>
+
 <script type="module">
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-const video = document.getElementById("cam");
-const badge = document.getElementById("badge");
-const info = document.getElementById("info");
-let focusedMs = 0, totalMs = 0, last = performance.now();
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.floor(s); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
+const S = { paused:false, vib:true, voice:true, sound:true, matrix:true, stealth:false, tol:0.14, delay:1.0, yaw0:0, pitch0:0,
+  total:0, foc:0, dis:0, oth:0, count:0, streak:0, best:0, state:"FOCUSED", pend:null, pendT:0,
+  closedT:0, distT:0, alerted:false, tl:[], tlAcc:0, seen:false, mile:0 };
+const P = { on:false, work:true, left:1500 };
+let cur = { yaw:0, pitch:0 }, ac = null, landmarker = null, last = performance.now(), uiAcc = 0, lightAcc = 0, started = false;
+const COL = { FOCUSED:"#00ff41", DISTRACTED:"#ffd400", DROWSY:"#ff003c", AWAY:"#b026ff" };
 
-try {
-  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-  video.srcObject = stream;
-  await video.play();
-
-  const files = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  const landmarker = await FaceLandmarker.createFromOptions(files, {
-    baseOptions: {
-      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-      delegate: "GPU"
-    },
-    runningMode: "VIDEO", numFaces: 1
-  });
-
-  function loop() {
-    const now = performance.now(), dt = now - last; last = now;
-    const res = landmarker.detectForVideo(video, now);
-    let focused = false, yaw = 0;
-    if (res.faceLandmarks.length) {
-      const l = res.faceLandmarks[0];
-      const nose = l[1], left = l[234], right = l[454];
-      yaw = (nose.x - (left.x + right.x) / 2) / Math.abs(right.x - left.x);
-      focused = Math.abs(yaw) < 0.12;
-    }
-    totalMs += dt; if (focused) focusedMs += dt;
-    badge.textContent = focused ? "FOCUSED" : "DISTRACTED";
-    badge.style.background = focused ? "#0a7" : "#d80";
-    info.textContent = "Yaw: " + yaw.toFixed(2) + " | Focus: " + Math.round(100 * focusedMs / totalMs) + "%";
-    requestAnimationFrame(loop);
-  }
-  loop();
-} catch (e) {
-  badge.textContent = "Erreur";
-  info.textContent = e.message;
+/* ---------- journal ---------- */
+const logs = [];
+function log(m){
+  const t = new Date().toLocaleTimeString("fr-FR");
+  logs.push("> [" + t + "] " + m);
+  if(logs.length > 6) logs.shift();
+  $("log").textContent = logs.join("\n");
 }
+
+/* ---------- XP et rangs ---------- */
+const RANKS = [["SCRIPT KIDDIE",0],["HACKER",30],["ELITE",120],["ROOT",300],["GHOST",600]];
+let xp = 0, xpAcc = 0;
+try{ xp = parseFloat(localStorage.getItem("at_xp") || "0") || 0; }catch(e){}
+function rankName(){
+  let r = RANKS[0][0];
+  RANKS.forEach(x => { if(xp/60 >= x[1]) r = x[0]; });
+  return r;
+}
+function saveXp(){ try{ localStorage.setItem("at_xp", String(Math.round(xp))); }catch(e){} }
+
+/* ---------- pluie matrix ---------- */
+const mc = $("rain"), mx = mc.getContext("2d");
+const CH = "01ABCDEF<>/{}#$%&=+*";
+let cols = 0, drops = [];
+function initRain(){
+  mc.width = innerWidth; mc.height = innerHeight;
+  cols = Math.floor(mc.width/14);
+  drops = []; for(let i=0;i<cols;i++) drops.push(Math.random()*-50);
+}
+function rain(){
+  if(!S.matrix){ mx.clearRect(0,0,mc.width,mc.height); return; }
+  mx.fillStyle = "rgba(0,0,0,0.1)"; mx.fillRect(0,0,mc.width,mc.height);
+  mx.fillStyle = "#00ff41"; mx.font = "14px monospace";
+  for(let i=0;i<cols;i++){
+    mx.fillText(CH[Math.floor(Math.random()*CH.length)], i*14, drops[i]*14);
+    if(drops[i]*14 > mc.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+initRain(); setInterval(rain, 70);
+window.addEventListener("resize", initRain);
+
+/* ---------- alertes ---------- */
+function beep(){ try{ const o=ac.createOscillator(), g=ac.createGain(); o.type="square"; o.frequency.value=330; g.gain.value=0.12;
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.25); }catch(e){} }
+function say(t){ try{ if(!window.speechSynthesis) return; const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.pitch=0.1; u.rate=0.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function alertUser(txt){
+  S.alerted = true;
+  log("ALERTE : " + txt);
+  if(S.vib && navigator.vibrate) navigator.vibrate([250,120,250]);
+  if(S.sound) beep();
+  if(S.voice) say(txt);
+}
+
+/* ---------- historique ---------- */
+function loadH(){ try{ return JSON.parse(localStorage.getItem("at_hist")||"[]"); }catch(e){ return []; } }
+function renderH(){
+  const h = loadH().slice(-6).reverse();
+  $("hist").textContent = h.length ? h.map(x => x.d + " | " + fmt(x.t) + " | focus " + Math.round(100*x.f/x.t) + "% | " + x.n + " dist.").join("\n") : "Aucune session sauvegardée.";
+}
+function saveSession(){
+  if(S.total < 5) return;
+  const h = loadH();
+  h.push({ d:new Date().toLocaleString("fr-FR"), t:Math.round(S.total), f:Math.round(S.foc), n:S.count, b:Math.round(S.best) });
+  try{ localStorage.setItem("at_hist", JSON.stringify(h.slice(-30))); }catch(e){}
+  saveXp(); renderH();
+  log("Session sauvegardée");
+}
+function resetAll(){
+  saveSession();
+  Object.assign(S, { total:0, foc:0, dis:0, oth:0, count:0, streak:0, best:0, state:"FOCUSED", pend:null, pendT:0, closedT:0, distT:0, alerted:false, tl:[], tlAcc:0, mile:0 });
+  log("Compteurs remis à zéro");
+}
+
+/* ---------- affichage ---------- */
+function drawTL(){
+  const c = $("tl"), g = c.getContext("2d"); g.clearRect(0,0,c.width,c.height);
+  const w = c.width/90;
+  S.tl.forEach((s,i) => { g.fillStyle = COL[s]; g.fillRect(i*w, 8, w-1, 34); });
+}
+function updateUI(){
+  const pct = S.total ? Math.round(100*S.foc/S.total) : 0;
+  $("score").textContent = pct;
+  $("ring").style.background = "conic-gradient(#00ff41 " + pct + "%,#06150a 0)";
+  $("sess").textContent = "SESSION " + fmt(S.total);
+  $("cur").textContent = fmt(S.streak); $("best").textContent = fmt(S.best);
+  $("foc").textContent = fmt(S.foc); $("dis").textContent = fmt(S.dis);
+  $("oth").textContent = fmt(S.oth); $("cnt").textContent = S.count;
+  $("rank").textContent = "RANG: " + rankName() + " | XP " + Math.floor(xp/60) + " min";
+  const b = $("badge"); b.textContent = S.paused ? "PAUSE" : S.state; b.style.background = S.paused ? "#445" : COL[S.state];
+  const bad = started && !S.paused && S.state !== "FOCUSED";
+  b.classList.toggle("glitch", bad); $("title").classList.toggle("glitch", bad);
+  $("pomo").textContent = P.on ? ((P.work ? "TRAVAIL " : "PAUSE ") + fmt(P.left)) : "";
+  drawTL();
+}
+
+/* ---------- luminosité ---------- */
+const lc = document.createElement("canvas"); lc.width = 16; lc.height = 12;
+function checkLight(video){
+  try{
+    const g = lc.getContext("2d"); g.drawImage(video,0,0,16,12);
+    const d = g.getImageData(0,0,16,12).data; let s = 0;
+    for(let i=0;i<d.length;i+=4) s += (d[i]+d[i+1]+d[i+2])/3;
+    s /= (d.length/4);
+    $("warn").textContent = s < 50 ? "ATTENTION : image trop sombre, ajoute de la lumière" : "";
+  }catch(e){}
+}
+
+/* ---------- boucle principale ---------- */
+function active(){ return !S.paused && !(P.on && !P.work); }
+
+function loop(){
+  const video = $("cam");
+  const now = performance.now(); let dt = (now-last)/1000; last = now; if(dt > 0.5) dt = 0.5;
+  let raw = "AWAY", eyes = 1;
+  if(landmarker && video.readyState >= 2){
+    const res = landmarker.detectForVideo(video, now);
+    if(res.faceLandmarks.length){
+      if(!S.seen){ S.seen = true; log("CIBLE VERROUILLÉE"); }
+      const l = res.faceLandmarks[0];
+      const w = Math.abs(l[454].x - l[234].x) || 0.001;
+      cur.yaw = (l[1].x - (l[234].x + l[454].x)/2) / w;
+      cur.pitch = (l[1].y - l[10].y) / ((l[152].y - l[10].y) || 0.001);
+      const bs = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
+      let bl = 0, br = 0;
+      bs.forEach(c => { if(c.categoryName === "eyeBlinkLeft") bl = c.score; if(c.categoryName === "eyeBlinkRight") br = c.score; });
+      const blink = (bl + br)/2; eyes = 1 - blink;
+      S.closedT = blink > 0.55 ? S.closedT + dt : 0;
+      if(S.closedT > 1.2) raw = "DROWSY";
+      else if(Math.abs(cur.yaw - S.yaw0) > S.tol || Math.abs(cur.pitch - S.pitch0) > S.tol*1.5) raw = "DISTRACTED";
+      else raw = "FOCUSED";
+    } else { S.closedT = 0; }
+  }
+  if(active()){
+    if(raw !== S.state){
+      if(S.pend !== raw){ S.pend = raw; S.pendT = 0; }
+      S.pendT += dt;
+      const need = raw === "FOCUSED" ? 0.3 : S.delay;
+      if(S.pendT >= need){
+        if(S.state === "FOCUSED" && raw !== "FOCUSED"){ S.count++; S.streak = 0; S.mile = 0; }
+        S.state = raw; S.pend = null; S.pendT = 0; S.distT = 0; S.alerted = false;
+        log("ÉTAT : " + raw);
+      }
+    } else { S.pend = null; S.pendT = 0; }
+
+    S.total += dt;
+    if(S.state === "FOCUSED"){
+      S.foc += dt; S.streak += dt; xp += dt; xpAcc += dt;
+      if(S.streak > S.best) S.best = S.streak;
+      const m = Math.floor(S.streak/300);
+      if(m > S.mile){ S.mile = m; log("SÉRIE : " + (m*5) + " min de focus d'affilée"); if(S.vib && navigator.vibrate) navigator.vibrate(120); }
+      if(xpAcc > 10){ xpAcc = 0; saveXp(); }
+    } else {
+      if(S.state === "DISTRACTED") S.dis += dt; else S.oth += dt;
+      S.distT += dt;
+      if(S.distT >= 2 && !S.alerted) alertUser(S.state === "DROWSY" ? "Réveille-toi" : "Reviens sur ton travail");
+    }
+    S.tlAcc += dt;
+    if(S.tlAcc >= 1){ S.tlAcc = 0; S.tl.push(S.state); if(S.tl.length > 90) S.tl.shift(); }
+
+    if(P.on){
+      P.left -= dt;
+      if(P.left <= 0){
+        P.work = !P.work; P.left = P.work ? 1500 : 300;
+        log(P.work ? "POMODORO : retour au travail" : "POMODORO : pause");
+        if(navigator.vibrate) navigator.vibrate([500,200,500]);
+        if(S.sound) beep();
+        if(S.voice) say(P.work ? "Retour au travail" : "Pause, tu peux souffler");
+      }
+    }
+  }
+  $("bYaw").style.width = Math.min(100, Math.abs(cur.yaw - S.yaw0) / (S.tol*2) * 100) + "%";
+  $("bYaw").style.background = Math.abs(cur.yaw - S.yaw0) > S.tol ? "#ffd400" : "#00ff41";
+  $("bEye").style.width = Math.round(eyes*100) + "%";
+
+  uiAcc += dt; if(uiAcc > 0.2){ uiAcc = 0; updateUI(); }
+  lightAcc += dt; if(lightAcc > 2){ lightAcc = 0; checkLight(video); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- démarrage ---------- */
+async function wake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange", () => { if(started && document.visibilityState === "visible") wake(); });
+window.addEventListener("pagehide", () => { saveSession(); saveXp(); });
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+$("start").onclick = async () => {
+  $("start").disabled = true; $("start").textContent = "CHARGEMENT...";
+  try{
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    if(navigator.vibrate) navigator.vibrate(30);
+    log("SYSTÈME EN LIGNE"); await sleep(250);
+    log("Connexion caméra...");
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user" } });
+    const video = $("cam"); video.srcObject = stream; await video.play();
+    log("CAMÉRA OK"); await sleep(200);
+    log("Chargement du modèle neuronal...");
+    const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    landmarker = await FaceLandmarker.createFromOptions(files, {
+      baseOptions:{ modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate:"GPU" },
+      runningMode:"VIDEO", numFaces:1, outputFaceBlendshapes:true });
+    log("MODÈLE CHARGÉ : recherche de cible...");
+    started = true; wake(); last = performance.now();
+    $("start").style.display = "none";
+    loop();
+  }catch(e){
+    $("start").disabled = false; $("start").textContent = "RÉESSAYER";
+    $("warn").textContent = "ERREUR : " + e.message;
+    log("ERREUR : " + e.message);
+  }
+};
+
+/* ---------- boutons ---------- */
+$("bCal").onclick = () => { S.yaw0 = cur.yaw; S.pitch0 = cur.pitch; log("CALIBRAGE : position neutre enregistrée"); $("warn").textContent = "Calibré"; };
+$("bPause").onclick = () => { S.paused = !S.paused; $("bPause").textContent = S.paused ? "Reprendre" : "Pause"; log(S.paused ? "PAUSE" : "REPRISE"); };
+$("bSave").onclick = () => { saveSession(); };
+$("bReset").onclick = () => { resetAll(); updateUI(); };
+$("bPomo").onclick = () => { P.on = !P.on; P.work = true; P.left = 1500; $("bPomo").classList.toggle("off", !P.on); log(P.on ? "POMODORO activé (25/5)" : "POMODORO désactivé"); };
+function toggle(id, key, name){
+  $(id).onclick = () => {
+    S[key] = !S[key];
+    const on = key === "stealth" ? S.stealth : S[key];
+    $(id).classList.toggle("off", !on);
+    if(key === "stealth") document.body.classList.toggle("stealth", S.stealth);
+    if(key === "vib" && S.vib && navigator.vibrate) navigator.vibrate(80);
+    log(name + (on ? " : ON" : " : OFF"));
+  };
+}
+toggle("tVib","vib","VIBRATION"); toggle("tVoice","voice","VOIX"); toggle("tSound","sound","BIP");
+toggle("tMatrix","matrix","MATRIX"); toggle("tStealth","stealth","MODE FURTIF");
+$("tStealth").classList.add("off"); $("bPomo").classList.add("off");
+$("rTol").oninput = e => { S.tol = parseFloat(e.target.value); $("vTol").textContent = S.tol.toFixed(2); };
+$("rDel").oninput = e => { S.delay = parseFloat(e.target.value); $("vDel").textContent = S.delay.toFixed(1); };
+$("vTol").textContent = S.tol.toFixed(2); $("vDel").textContent = S.delay.toFixed(1);
+$("bCsv").onclick = () => {
+  const h = loadH(); let csv = "date,duree_s,focus_s,distractions,meilleure_serie_s\n";
+  h.forEach(x => { csv += '"' + x.d + '",' + x.t + "," + x.f + "," + x.n + "," + x.b + "\n"; });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" }));
+  a.download = "attention-historique.csv"; a.click();
+};
+renderH(); updateUI();
 </script>
 </body>
-</html>
+  </html>
