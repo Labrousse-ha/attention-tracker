@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention Tracker</title>
+<style>
+  body { margin:0; background:#0a0e14; color:#0ff; font-family:sans-serif; text-align:center; }
+  video { width:100%; max-width:480px; transform:scaleX(-1); }
+</style>
+</head>
+<body>
+  <h2>ATTENTION TRACKER</h2>
+  <video id="cam" autoplay playsinline muted></video>
+  <p id="status">Caméra en attente...</p>
+<script>
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+  .then(s => {
+    document.getElementById("cam").srcObject = s;
+    document.getElementById("status").textContent = "Caméra OK ✅";
+  })
+  .catch(e => {
+    document.getElementById("status").textContent = "Erreur : " + e.message;
+  });
+</script>
+</body>
+</html>
